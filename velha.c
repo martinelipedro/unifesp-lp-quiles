@@ -10,7 +10,7 @@ void inicializarTabuleiro(char tabuleiro[3][3]);
 void exibirTabuleiro(char tabuleiro[3][3]);
 int validarJogada(char tabuleiro[3][3], int linha, int coluna);
 char verificarVencedor(char tabuleiro[3][3]);
-int verificarEmpate(char tabuleiro[3][3]);  
+int verificarEmpate(char tabuleiro[3][3]);
 void jogadaComputadorBasica(char tabuleiro[3][3], char pecaComp);
 void jogadaComputadorIntermediaria(char tabuleiro[3][3], char pecaComp, char pecaJogador);
 int menuInicial();
@@ -19,51 +19,47 @@ int menuDificuldade();
 int main() {
     char tabuleiro[3][3];
     int modoJogo, dificuldade = 1;
-    char jogadorAtual = 'X'; // Jogador Humano 1 sempre começa com X
+    char jogadorAtual = 'X'; // Jogador humano sempre x
     int jogoAtivo = 1;
 
     srand(time(NULL));
 
     printf("=== BEM-VINDO AO JOGO DA VELHA ===\n");
-    modoJogo = menuInicial(); // 1 - PvP, 2 - PvC
+    modoJogo = menuInicial();
 
-    if (modoJogo == 2) {
-        dificuldade = menuDificuldade(); // 1 - Básica, 2 - Intermediária
-    }
+    if (modoJogo == 2) dificuldade = menuDificuldade();
+
 
     inicializarTabuleiro(tabuleiro);
 
     while (jogoAtivo) {
         exibirTabuleiro(tabuleiro);
-        
-        // Fluxo de jogada do Jogador 1 ('X') ou Jogador 2 em modo PvP
+
         if (jogadorAtual == 'X' || (jogadorAtual == 'O' && modoJogo == 1)) {
             int linha, coluna;
             int jogadaValida = 0;
 
             while (!jogadaValida) {
                 printf("\nJogador %c, digite a linha (0-2) e coluna (0-2) separadas por espaco: ", jogadorAtual);
-                scanf("%d %d", &linha, &coluna);
+
+                if (scanf("%d %d", &linha, &coluna) != 2) {
+                    printf("Erro: Digite apenas numeros inteiros de 0 a 2!\n");
+                    while (getchar() != '\n'); // Limpa buffer
+                    continue;
+                }
 
                 if (validarJogada(tabuleiro, linha, coluna)) {
                     tabuleiro[linha][coluna] = jogadorAtual;
                     jogadaValida = 1;
-                } else {
-                    printf("Jogada invalida! Tente novamente.\n");
-                }
-            }
-        } 
-        // Fluxo de jogada do Computador ('O') em modo PvC
-        else if (jogadorAtual == 'O' && modoJogo == 2) {
-            printf("\nTurno do Computador...\n");
-            if (dificuldade == 1) {
-                jogadaComputadorBasica(tabuleiro, 'O');
-            } else {
-                jogadaComputadorIntermediaria(tabuleiro, 'O', 'X');
+                } else printf("Jogada invalida! Tente novamente.\n");
             }
         }
+        else if (jogadorAtual == 'O' && modoJogo == 2) {
+            printf("\nTurno do Computador...\n");
+            if (dificuldade == 1) jogadaComputadorBasica(tabuleiro, 'O');
+            else jogadaComputadorIntermediaria(tabuleiro, 'O', 'X');
+        }
 
-        // Verifica status do jogo
         char vencedor = verificarVencedor(tabuleiro);
         if (vencedor != ' ') {
             exibirTabuleiro(tabuleiro);
@@ -76,7 +72,6 @@ int main() {
             printf("Deu Velha! O tabuleiro esta cheio.\n");
             jogoAtivo = 0;
         } else {
-            // Alterna o jogador
             jogadorAtual = (jogadorAtual == 'X') ? 'O' : 'X';
         }
     }
@@ -84,12 +79,6 @@ int main() {
     return 0;
 }
 
-
-
-
-
-
-/ Responsável por preencher a matriz 3x3 com espaços em branco ' '
 void inicializarTabuleiro(char tabuleiro[3][3]) {
     int i, j;
 
@@ -100,12 +89,16 @@ void inicializarTabuleiro(char tabuleiro[3][3]) {
     }
 }
 
-// Responsável por printar o tabuleiro formatado na tela
 void exibirTabuleiro(char tabuleiro[3][3]) {
-    // TODO: Implementar os prints com as linhas e colunas
+    int i;
+    printf("\n  0   1   2\n");
+    for(i = 0; i < 3; i++) {
+        printf("%d %c | %c | %c \n", i, tabuleiro[i][0], tabuleiro[i][1], tabuleiro[i][2]);
+        if(i < 2) printf(" ---+---+---\n");
+    }
+    printf("\n");
 }
 
-// Verifica se a posição está dentro dos limites (0 a 2) e se está vazia (' ')
 int validarJogada(char tabuleiro[3][3], int linha, int coluna) {
 
     if(linha < 0 || linha > 2) {
@@ -123,7 +116,6 @@ int validarJogada(char tabuleiro[3][3], int linha, int coluna) {
     return 1;
 }
 
-// Procura vencedor nas linhas, colunas e diagonais
 char verificarVencedor(char tabuleiro[3][3]) {
 
     int i;
@@ -167,7 +159,6 @@ char verificarVencedor(char tabuleiro[3][3]) {
     return ' ';
 }
 
-// Verifica se todas as casas estão preenchidas
 int verificarEmpate(char tabuleiro[3][3]) {
 
     int i, j;
@@ -184,33 +175,149 @@ int verificarEmpate(char tabuleiro[3][3]) {
     return 1;
 }
 
-// Exibe as opções de modo de jogo e retorna a escolha do usuário
 int menuInicial() {
-
     int opcao;
 
-    printf("\n1 - Jogador vs Jogador\n");
-    printf("2 - Jogador vs Computador\n");
-    printf("Escolha: ");
-    scanf("%d", &opcao);
+    do {
+        printf("\n1 - Jogador vs Jogador\n");
+        printf("2 - Jogador vs Computador\n");
+        printf("Escolha: ");
+
+        if (scanf("%d", &opcao) != 1) {
+            printf("Opcao invalida! Digite um numero.\n");
+            while (getchar() != '\n'); // Limpa buffer
+            opcao = -1;
+            continue;
+        }
+
+        if (opcao < 1 || opcao > 2) {
+            printf("Opcao inexistente! Escolha 1 ou 2.\n");
+        }
+    } while (opcao < 1 || opcao > 2);
 
     return opcao;
 }
 
-// Exibe as opções de IA e retorna a escolha do usuário
 int menuDificuldade() {
-    // TODO: Implementar print das dificuldades (1 para Básica, 2 para Intermediária)
-    return 1;
+    int opcao;
+
+    do {
+        printf("\nEscolha a Dificuldade do Computador:\n");
+        printf("1 - Basica\n");
+        printf("2 - Intermediaria\n");
+        printf("Escolha: ");
+
+        if (scanf("%d", &opcao) != 1) {
+            printf("Opcao invalida! Digite um numero.\n");
+            while (getchar() != '\n'); // Limpa buffer
+            opcao = -1;
+            continue;
+        }
+
+        if (opcao < 1 || opcao > 2) {
+            printf("Opcao inexistente! Escolha 1 ou 2.\n");
+        }
+    } while (opcao < 1 || opcao > 2);
+
+    return opcao;
 }
 
-// IA Nível Básico: Sorteia linha e coluna até achar uma posição vazia e joga
 void jogadaComputadorBasica(char tabuleiro[3][3], char pecaComp) {
-    // TODO: Usar rand() % 3 para achar uma vaga livre e marcar com pecaComp
+    int linha, coluna;
+    int jogadaValida = 0;
+
+    while (!jogadaValida) {
+        linha = rand() % 3;
+        coluna = rand() % 3;
+
+        if (tabuleiro[linha][coluna] == ' ') {
+            tabuleiro[linha][coluna] = pecaComp;
+            jogadaValida = 1;
+        }
+    }
 }
 
-// IA Nível Intermediário: Verifica se o jogador vai ganhar na próxima rodada e bloqueia. 
-// Se não houver risco, faz uma jogada aleatória (chama a básica).
 void jogadaComputadorIntermediaria(char tabuleiro[3][3], char pecaComp, char pecaJogador) {
-    // TODO: Olhar linhas, colunas e diagonais atrás de 2 'X' e 1 ' ' para bloquear.
-    // Se não achar nada, chama jogadaComputadorBasica(tabuleiro, pecaComp);
+    int i, j;
+    int contJogador, contVazio;
+    int linhaBloqueio = -1, colunaBloqueio = -1;
+
+    // 1. Linhas
+    for (i = 0; i < 3; i++) {
+        contJogador = 0;
+        contVazio = 0;
+        int colEspaco = -1;
+        for (j = 0; j < 3; j++) {
+            if (tabuleiro[i][j] == pecaJogador) contJogador++;
+            else if (tabuleiro[i][j] == ' ') {
+                contVazio++;
+                colEspaco = j;
+            }
+        }
+        if (contJogador == 2 && contVazio == 1) {
+            linhaBloqueio = i;
+            colunaBloqueio = colEspaco;
+            break;
+        }
+    }
+
+    // 2. Colunas
+    if (linhaBloqueio == -1) {
+        for (j = 0; j < 3; j++) {
+            contJogador = 0;
+            contVazio = 0;
+            int linEspaco = -1;
+            for (i = 0; i < 3; i++) {
+                if (tabuleiro[i][j] == pecaJogador) contJogador++;
+                else if (tabuleiro[i][j] == ' ') {
+                    contVazio++;
+                    linEspaco = i;
+                }
+            }
+            if (contJogador == 2 && contVazio == 1) {
+                linhaBloqueio = linEspaco;
+                colunaBloqueio = j;
+                break;
+            }
+        }
+    }
+
+    // 3. Diagonal Principal
+    if (linhaBloqueio == -1) {
+        contJogador = 0;
+        contVazio = 0;
+        int indEspaco = -1;
+        for (i = 0; i < 3; i++) {
+            if (tabuleiro[i][i] == pecaJogador) contJogador++;
+            else if (tabuleiro[i][i] == ' ') {
+                contVazio++;
+                indEspaco = i;
+            }
+        }
+        if (contJogador == 2 && contVazio == 1) {
+            linhaBloqueio = indEspaco;
+            colunaBloqueio = indEspaco;
+        }
+    }
+
+    if (linhaBloqueio == -1) {
+        contJogador = 0;
+        contVazio = 0;
+        int linEspaco = -1, colEspaco = -1;
+        for (i = 0; i < 3; i++) {
+            if (tabuleiro[i][2 - i] == pecaJogador) contJogador++;
+            else if (tabuleiro[i][2 - i] == ' ') {
+                contVazio++;
+                linEspaco = i;
+                colEspaco = 2 - i;
+            }
+        }
+        if (contJogador == 2 && contVazio == 1) {
+            linhaBloqueio = linEspaco;
+            colunaBloqueio = colEspaco;
+        }
+    }
+
+    if (linhaBloqueio != -1 && colunaBloqueio != -1) tabuleiro[linhaBloqueio][colunaBloqueio] = pecaComp;
+    else jogadaComputadorBasica(tabuleiro, pecaComp);
 }
