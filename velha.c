@@ -89,9 +89,15 @@ int main() {
 
 
 
-// Responsável por preencher a matriz 3x3 com espaços em branco ' '
+/ Responsável por preencher a matriz 3x3 com espaços em branco ' '
 void inicializarTabuleiro(char tabuleiro[3][3]) {
-    // TODO: Implementar loop para limpar a matriz
+    int i, j;
+
+    for(i = 0; i < 3; i++) {
+        for(j = 0; j < 3; j++) {
+            tabuleiro[i][j] = ' ';
+        }
+    }
 }
 
 // Responsável por printar o tabuleiro formatado na tela
@@ -100,30 +106,95 @@ void exibirTabuleiro(char tabuleiro[3][3]) {
 }
 
 // Verifica se a posição está dentro dos limites (0 a 2) e se está vazia (' ')
-// Retorna 1 se for válida, 0 se for inválida
 int validarJogada(char tabuleiro[3][3], int linha, int coluna) {
-    // TODO: Implementar as checagens de limites e ocupação
-    return 0; 
+
+    if(linha < 0 || linha > 2) {
+        return 0;
+    }
+
+    if(coluna < 0 || coluna > 2) {
+        return 0;
+    }
+
+    if(tabuleiro[linha][coluna] != ' ') {
+        return 0;
+    }
+
+    return 1;
 }
 
-// Varre linhas, colunas e diagonais procurando 3 peças iguais
-// Retorna o caractere vencedor ('X' ou 'O') ou ' ' se ninguém venceu ainda
+// Procura vencedor nas linhas, colunas e diagonais
 char verificarVencedor(char tabuleiro[3][3]) {
-    // TODO: Implementar a checagem de vitória
-    return ' '; 
+
+    int i;
+
+    // Linhas
+    for(i = 0; i < 3; i++) {
+        if(tabuleiro[i][0] == tabuleiro[i][1] &&
+           tabuleiro[i][1] == tabuleiro[i][2] &&
+           tabuleiro[i][0] != ' ') {
+
+            return tabuleiro[i][0];
+        }
+    }
+
+    // Colunas
+    for(i = 0; i < 3; i++) {
+        if(tabuleiro[0][i] == tabuleiro[1][i] &&
+           tabuleiro[1][i] == tabuleiro[2][i] &&
+           tabuleiro[0][i] != ' ') {
+
+            return tabuleiro[0][i];
+        }
+    }
+
+    // Diagonal principal
+    if(tabuleiro[0][0] == tabuleiro[1][1] &&
+       tabuleiro[1][1] == tabuleiro[2][2] &&
+       tabuleiro[0][0] != ' ') {
+
+        return tabuleiro[0][0];
+    }
+
+    // Diagonal secundária
+    if(tabuleiro[0][2] == tabuleiro[1][1] &&
+       tabuleiro[1][1] == tabuleiro[2][0] &&
+       tabuleiro[0][2] != ' ') {
+
+        return tabuleiro[0][2];
+    }
+
+    return ' ';
 }
 
-// Verifica se todas as casas estão preenchidas e não há vencedor
-// Retorna 1 se empatou, 0 caso contrário
+// Verifica se todas as casas estão preenchidas
 int verificarEmpate(char tabuleiro[3][3]) {
-    // TODO: Implementar checagem de tabuleiro cheio
-    return 0;
+
+    int i, j;
+
+    for(i = 0; i < 3; i++) {
+        for(j = 0; j < 3; j++) {
+
+            if(tabuleiro[i][j] == ' ') {
+                return 0;
+            }
+        }
+    }
+
+    return 1;
 }
 
 // Exibe as opções de modo de jogo e retorna a escolha do usuário
 int menuInicial() {
-    // TODO: Implementar print do menu e retorno (1 para PvP, 2 para PvC)
-    return 1;
+
+    int opcao;
+
+    printf("\n1 - Jogador vs Jogador\n");
+    printf("2 - Jogador vs Computador\n");
+    printf("Escolha: ");
+    scanf("%d", &opcao);
+
+    return opcao;
 }
 
 // Exibe as opções de IA e retorna a escolha do usuário
